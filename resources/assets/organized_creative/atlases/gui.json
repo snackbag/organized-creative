@@ -1,0 +1,12 @@
+{
+    "sources": [
+        {
+            "type": "single",
+            "resource": "organized_creative:creative/subtab"
+        },
+        {
+            "type": "single",
+            "resource": "organized_creative:creative/subtab_selected"
+        }
+    ]
+}
