@@ -1,2 +1,5 @@
 group net.snackbag.orgacreative
 follow github.com/JXSnack/fmod-neoforge 1.21.1
+
+maven https://maven.lemonnik.dev/releases
+require maven@dev.lemonnik:fern_config 1.3.0+mc1.21.1-neoforge
