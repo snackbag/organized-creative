@@ -2,7 +2,9 @@
     "required": true,
     "package": "net.snackbag.orgacreative.mixin",
     "compatibilityLevel": "JAVA_21",
-    "mixins": [],
+    "mixins": [
+        "CreativeModeTabMixin"
+    ],
     "injectors": {
         "defaultRequire": 1
     },
