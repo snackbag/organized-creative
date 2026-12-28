@@ -17,7 +17,7 @@ public class CreativeModeTabMixin implements DistributedTab {
     }
 
     @Override
-    public Set<ResourceLocation> organized_creative$getSubtabs() {
-        return Set.of(CreativeModeTabs.COLORED_BLOCKS.location());
+    public LinkedHashSet<ResourceLocation> organized_creative$getSubtabs() {
+        return new LinkedHashSet<>(Set.of(CreativeModeTabs.COLORED_BLOCKS.location()));
     }
 }

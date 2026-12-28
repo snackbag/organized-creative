@@ -2,9 +2,9 @@ package net.snackbag.orgacreative.tab;
 
 import net.minecraft.resources.ResourceLocation;
 
-import java.util.Set;
+import java.util.LinkedHashSet;
 
 public interface DistributedTab {
     boolean organized_creative$isSubtab();
-    Set<ResourceLocation> organized_creative$getSubtabs();
+    LinkedHashSet<ResourceLocation> organized_creative$getSubtabs();
 }
