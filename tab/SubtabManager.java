@@ -4,7 +4,10 @@ import com.google.gson.*;
 import me.jxsnack.flattools.error.Errors;
 import me.jxsnack.flattools.type.Once;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.common.CreativeModeTabRegistry;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.nio.file.Files;
@@ -20,7 +23,7 @@ public class SubtabManager {
     private JsonObject values;
 
     // managing stuff
-    private final LinkedHashSet<ResourceLocation> subtabCache = new LinkedHashSet<>();
+    private final HashMap<ResourceLocation, CreativeModeTab> subtabCache = new HashMap<>();
 
     public SubtabManager(String name) {
         this.name = name;
@@ -45,7 +48,11 @@ public class SubtabManager {
     }
 
     public boolean isSubtab(ResourceLocation loc) {
-        return subtabCache.contains(loc);
+        return subtabCache.containsKey(loc);
+    }
+
+    public @Nullable CreativeModeTab findFullTab(ResourceLocation subtab) {
+        return subtabCache.getOrDefault(subtab, CreativeModeTabRegistry.getTab(subtab));
     }
 
     // the config logic
@@ -62,8 +69,10 @@ public class SubtabManager {
         }
 
         subtabCache.clear();
-        for (LinkedHashSet<ResourceLocation> value : getSubtabs().values()) {
-            subtabCache.addAll(value);
+        for (Map.Entry<String, LinkedHashSet<ResourceLocation>> entry : getSubtabs().entrySet()) {
+            for (ResourceLocation subtab : entry.getValue()) {
+                subtabCache.put(subtab, CreativeModeTabRegistry.getTab(ResourceLocation.tryParse(entry.getKey())));
+            }
         }
     }
 
