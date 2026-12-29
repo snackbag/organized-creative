@@ -111,11 +111,11 @@ public abstract class InventoryMixin {
         ResourceLocation selectedTabId = CreativeModeTabRegistry.getName(selectedTab);
 
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
-        int left = accessor.organized_creative$getLeftPos()-organized_creative$subtabWidth+3;
+        int left = accessor.organized_creative$getLeftPos() - organized_creative$subtabWidth + 3;
         int top = accessor.organized_creative$getTopPos();
 
         int y = top;
-        int x = left+1;
+        int x = left + 1;
         for (ResourceLocation subtabLoc : subtabs) {
             if (subtabLoc.equals(selectedTabId)) {
                 guiGraphics.blitSprite(organized_creative$SELECTED_SIDE_TAB, x, y, organized_creative$subtabWidth, organized_creative$subtabHeight);
@@ -124,9 +124,9 @@ public abstract class InventoryMixin {
             }
 
             CreativeModeTab subtab = CreativeModeTabRegistry.getTab(subtabLoc);
-            guiGraphics.renderItem(subtab.getIconItem(), x + organized_creative$subtabWidth/2 - 7, y + organized_creative$subtabHeight/2 - 8);
+            guiGraphics.renderItem(subtab.getIconItem(), x + organized_creative$subtabWidth / 2 - 7, y + organized_creative$subtabHeight / 2 - 8);
 
-            y += organized_creative$subtabHeight+1;
+            y += organized_creative$subtabHeight + 1;
         }
     }
 
@@ -188,10 +188,48 @@ public abstract class InventoryMixin {
         return original.call(instance, mouseX, mouseY, button);
     }
 
+    // tooltips
+    @ModifyExpressionValue(
+            method = "checkTabHovering",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;isHovering(IIIIDD)Z"
+            )
+    )
+    private boolean organized_creative$checkSubtabHovering(
+            boolean original,
+            @Local(argsOnly = true) CreativeModeTab creativeModeTab,
+            @Local(ordinal = 0, argsOnly = true) int mouseX,
+            @Local(ordinal = 1, argsOnly = true) int mouseY
+    ) {
+        return original || organized_creative$getSubtabAtY(mouseX, mouseY) == creativeModeTab;
+    }
+
+    @ModifyExpressionValue(
+            method = "render",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/neoforged/neoforge/client/gui/CreativeTabsScreenPage;getVisibleTabs()Ljava/util/List;"
+            )
+    )
+    private List<CreativeModeTab> organized_creative$addSubtabs(List<CreativeModeTab> original) {
+        List<CreativeModeTab> tabs = new ArrayList<>(original);
+
+        for (CreativeModeTab tab : original) {
+            DistributedTab distTab = (DistributedTab) tab;
+            tabs.addAll(distTab.organized_creative$getSubtabs().stream()
+                    .map(CreativeModeTabRegistry::getTab)
+                    .toList());
+        }
+
+        return tabs;
+    }
+
+    // tab QOL
     @Unique
     private CreativeModeTab organized_creative$getSubtabAtY(int mouseX, int mouseY) {
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
-        int leftStart = accessor.organized_creative$getLeftPos()-organized_creative$subtabWidth+3;
+        int leftStart = accessor.organized_creative$getLeftPos() - organized_creative$subtabWidth + 3;
         int leftEnd = accessor.organized_creative$getLeftPos();
         int topStart = accessor.organized_creative$getTopPos();
 
@@ -212,7 +250,7 @@ public abstract class InventoryMixin {
                 return CreativeModeTabRegistry.getTab(subtabLoc);
             }
 
-            yBuf += organized_creative$subtabHeight+1;
+            yBuf += organized_creative$subtabHeight + 1;
         }
 
         return null;
