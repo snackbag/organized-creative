@@ -1,2 +1,4 @@
 group net.snackbag.orgacreative
 follow github.com/JXSnack/fmod-neoforge 1.21.1
+
+require github.com/flatmod/flattools v1.3.0
