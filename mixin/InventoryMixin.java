@@ -12,6 +12,7 @@ import net.neoforged.neoforge.client.gui.CreativeTabsScreenPage;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import net.snackbag.orgacreative.OrganizedCreativeMod;
 import net.snackbag.orgacreative.tab.DistributedTab;
+import net.snackbag.orgacreative.tab.SubtabManager;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -256,5 +257,27 @@ public abstract class InventoryMixin {
         }
 
         return null;
+    }
+
+
+    // FIX INVENTORY OPENING
+    @ModifyExpressionValue(
+            method = "init",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Ljava/util/List;contains(Ljava/lang/Object;)Z"
+            )
+    )
+    private boolean original_tabs$containsFullTab(boolean original) {
+        return currentPage.getVisibleTabs().contains(organized_creative$selectedFullTab);
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void original_tabs$fixFullTab(CallbackInfo ci) {
+        if (organized_creative$selectedFullTab == null) {
+            organized_creative$selectedFullTab = selectedTab;
+        }
+
+        organized_creative$selectedFullTab = SubtabManager.INSTANCE.get().findFullTab(CreativeModeTabRegistry.getName(selectedTab));
     }
 }
