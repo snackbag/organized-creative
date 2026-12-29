@@ -40,6 +40,8 @@ public class SubtabManager {
                     entry.getValue().getAsJsonArray().asList()
                             .stream()
                             .map((e) -> ResourceLocation.tryParse(e.getAsString()))
+                            .filter(Objects::nonNull)
+                            .filter(e -> CreativeModeTabRegistry.getTab(e) != null)
                             .collect(Collectors.toCollection(LinkedHashSet::new))
             );
         }
