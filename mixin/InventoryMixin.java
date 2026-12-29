@@ -89,7 +89,7 @@ public abstract class InventoryMixin {
             OrganizedCreativeMod.id("creative/subtab");
 
     @Unique
-    private static final int organized_creative$subtabWidth = 35;
+    private static final int organized_creative$subtabWidth = 31;
     @Unique
     private static final int organized_creative$subtabHeight = 26;
 
@@ -111,21 +111,20 @@ public abstract class InventoryMixin {
         ResourceLocation selectedTabId = CreativeModeTabRegistry.getName(selectedTab);
 
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
-        int left = accessor.organized_creative$getLeftPos()-32;
+        int left = accessor.organized_creative$getLeftPos()-organized_creative$subtabWidth+3;
         int top = accessor.organized_creative$getTopPos();
 
         int y = top;
-        int x = left;
+        int x = left+1;
         for (ResourceLocation subtabLoc : subtabs) {
             if (subtabLoc.equals(selectedTabId)) {
                 guiGraphics.blitSprite(organized_creative$SELECTED_SIDE_TAB, x, y, organized_creative$subtabWidth, organized_creative$subtabHeight);
             } else {
                 guiGraphics.blitSprite(organized_creative$UNSELECTED_SIDE_TAB, x, y, organized_creative$subtabWidth, organized_creative$subtabHeight);
             }
-            x-=1;
 
             CreativeModeTab subtab = CreativeModeTabRegistry.getTab(subtabLoc);
-            guiGraphics.renderItem(subtab.getIconItem(), x + organized_creative$subtabWidth / 2 - 3, y + organized_creative$subtabHeight/2-8);
+            guiGraphics.renderItem(subtab.getIconItem(), x + organized_creative$subtabWidth/2 - 7, y + organized_creative$subtabHeight/2 - 8);
 
             y += organized_creative$subtabHeight+1;
         }
@@ -192,7 +191,7 @@ public abstract class InventoryMixin {
     @Unique
     private CreativeModeTab organized_creative$getSubtabAtY(int mouseX, int mouseY) {
         AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor) this;
-        int leftStart = accessor.organized_creative$getLeftPos()-32;
+        int leftStart = accessor.organized_creative$getLeftPos()-organized_creative$subtabWidth+3;
         int leftEnd = accessor.organized_creative$getLeftPos();
         int topStart = accessor.organized_creative$getTopPos();
 
