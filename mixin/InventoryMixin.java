@@ -76,7 +76,11 @@ public abstract class InventoryMixin {
         original.call(value);
     }
 
-    // render subtab access
+
+
+    // RENDERING
+    // render subtab buttons
+
     @Unique
     private static final ResourceLocation organized_creative$SELECTED_SIDE_TAB =
             OrganizedCreativeMod.id("creative/subtab_selected");
@@ -110,14 +114,11 @@ public abstract class InventoryMixin {
         int left = accessor.organized_creative$getLeftPos()-32;
         int top = accessor.organized_creative$getTopPos();
 
-        int i = 0;
+        int y = top;
+        int x = left;
         for (ResourceLocation subtabLoc : subtabs) {
-            int y = top+((organized_creative$subtabHeight+1)*i);
-            int x = left;
-
             if (subtabLoc.equals(selectedTabId)) {
                 guiGraphics.blitSprite(organized_creative$SELECTED_SIDE_TAB, x, y, organized_creative$subtabWidth, organized_creative$subtabHeight);
-//                x-=1;
             } else {
                 guiGraphics.blitSprite(organized_creative$UNSELECTED_SIDE_TAB, x, y, organized_creative$subtabWidth, organized_creative$subtabHeight);
             }
@@ -125,9 +126,48 @@ public abstract class InventoryMixin {
 
             CreativeModeTab subtab = CreativeModeTabRegistry.getTab(subtabLoc);
             guiGraphics.renderItem(subtab.getIconItem(), x + organized_creative$subtabWidth / 2 - 3, y + organized_creative$subtabHeight/2-8);
-            i++;
+
+            y += organized_creative$subtabHeight+1;
         }
     }
+
+    // render full tab button even while in a subtab
+    @ModifyVariable(
+            method = "renderTabButton",
+            at = @At(value = "STORE"),
+            name = "flag"
+    )
+    private boolean organized_creative$subtabSelection(boolean original, @Local(argsOnly = true) CreativeModeTab creativeModeTab) {
+        return original || creativeModeTab == organized_creative$selectedFullTab;
+    }
+
+    @ModifyExpressionValue(
+            method = "renderBg",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Ljava/util/List;contains(Ljava/lang/Object;)Z"
+            )
+    )
+    private boolean organized_creative$containsFullTab(boolean original) {
+        return currentPage.getVisibleTabs().contains(organized_creative$selectedFullTab);
+    }
+
+    @ModifyArg(
+            method = "renderBg",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;renderTabButton(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/CreativeModeTab;)V",
+                    ordinal = 1
+            ),
+            index = 1
+    )
+    private CreativeModeTab organized_creative$onlyRenderFullTab(CreativeModeTab creativeModeTab) {
+        return organized_creative$selectedFullTab;
+    }
+
+
+    // INPUT
+    // handle clicking
 
     @WrapOperation(
             method = "mouseClicked",
@@ -160,7 +200,6 @@ public abstract class InventoryMixin {
             return null;
         }
 
-
         DistributedTab distTab = (DistributedTab) organized_creative$selectedFullTab;
         LinkedHashSet<ResourceLocation> subtabs = distTab.organized_creative$getSubtabs();
 
@@ -178,38 +217,5 @@ public abstract class InventoryMixin {
         }
 
         return null;
-    }
-
-    @ModifyVariable(
-            method = "renderTabButton",
-            at = @At(value = "STORE"),
-            name = "flag"
-    )
-    private boolean organized_creative$subtabSelection(boolean original, @Local(argsOnly = true) CreativeModeTab creativeModeTab) {
-        return original || creativeModeTab == organized_creative$selectedFullTab;
-    }
-
-    @ModifyExpressionValue(
-            method = "renderBg",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/List;contains(Ljava/lang/Object;)Z"
-            )
-    )
-    private boolean organized_creative$containsFullTab(boolean original) {
-        return currentPage.getVisibleTabs().contains(organized_creative$selectedFullTab);
-    }
-
-    @ModifyArg(
-            method = "renderBg",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen;renderTabButton(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/world/item/CreativeModeTab;)V",
-                    ordinal = 1
-            ),
-            index = 1
-    )
-    private CreativeModeTab organized_creative$onlyRenderFullTab(CreativeModeTab creativeModeTab) {
-        return organized_creative$selectedFullTab;
     }
 }
