@@ -202,6 +202,8 @@ public abstract class InventoryMixin {
             @Local(ordinal = 0, argsOnly = true) int mouseX,
             @Local(ordinal = 1, argsOnly = true) int mouseY
     ) {
+        DistributedTab distTab = (DistributedTab) creativeModeTab;
+        if (distTab.organized_creative$isSubtab() && original) original = false; // fix game thinking the tab is at its original position
         return original || organized_creative$getSubtabAtY(mouseX, mouseY) == creativeModeTab;
     }
 
