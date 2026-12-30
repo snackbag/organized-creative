@@ -1,16 +1,16 @@
 package net.snackbag.orgacreative.tab;
 
 import com.google.gson.*;
-import me.jxsnack.flattools.error.Errors;
 import me.jxsnack.flattools.type.Once;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.CreativeModeTabRegistry;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.File;
-import java.nio.file.Files;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -64,11 +64,7 @@ public class SubtabManager {
     }
 
     public void reload() throws Exception {
-        if (!getFile().exists()) {
-            save();
-        } else {
-            load();
-        }
+        load();
 
         subtabCache.clear();
         for (Map.Entry<String, LinkedHashSet<ResourceLocation>> entry : getSubtabs().entrySet()) {
@@ -78,22 +74,16 @@ public class SubtabManager {
         }
     }
 
-    public void save() throws Exception {
-        Gson gson = new GsonBuilder().setPrettyPrinting().create();
-
-        var err = Errors.handle(() -> Files.writeString(getFile().toPath(), gson.toJson(values)));
-        if (!err.isOk()) {
-            throw err.format("saving config: %s", err.msg());
-        }
-    }
-
     public void load() throws Exception {
-        var err = Errors.handle(() -> Files.readString(getFile().toPath()));
-        if (!err.isOk()) {
-            throw err.format("loading config: %s", err.msg());
-        }
+        ResourceLocation resourceLocation = ResourceLocation.fromNamespaceAndPath(name, "organization.json");
 
-        Gson gson = new Gson();
-        values = gson.fromJson(err.value, JsonObject.class);
+        var resource = Minecraft.getInstance()
+                .getResourceManager()
+                .getResource(resourceLocation)
+                .orElseThrow(() -> new FileNotFoundException(resourceLocation.toString()));
+
+        try (Reader reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {
+            values = JsonParser.parseReader(reader).getAsJsonObject();
+        }
     }
 }
